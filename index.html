@@ -718,7 +718,16 @@ let adminToken = localStorage.getItem(ADMIN_TOKEN_KEY) || "";
 let currentProductId = null;
 let currentPhotoIndex = 0;
 let touchStartX = 0;
-let nextProductNumber = 0;
+// Số thứ tự được giữ cố định trên từng sản phẩm.
+ // Khi xóa hoàn toàn, số đó tự trở thành số trống để sản phẩm mới dùng lại.
+function getNextAvailableProductNumber(){
+  const used = new Set(
+    products.map(p=>Number(p.number)).filter(n=>Number.isInteger(n) && n > 0)
+  );
+  let number = 1;
+  while(used.has(number)) number++;
+  return number;
+}
 
 function money(value){
   return Number(value || 0).toLocaleString("vi-VN") + " ₫";
@@ -792,12 +801,17 @@ async function apiRequest(path, options={}){
 async function loadProducts(){
   const data = await apiRequest("/products");
   products = unwrapList(data,["products","items","results"]).map(normalizeProduct);
-  nextProductNumber = products.reduce((max,p)=>Math.max(max,p.number),0);
-  // Bổ sung số thứ tự cho dữ liệu cũ chưa có trường number.
+  // Giữ nguyên số đã có. Chỉ dữ liệu cũ chưa có số mới được cấp
+  // số trống nhỏ nhất; sản phẩm đã bán vẫn chiếm số của nó.
+  const usedNumbers = new Set(
+    products.map(p=>p.number).filter(n=>Number.isInteger(n) && n > 0)
+  );
   products.forEach(p=>{
-    if(!p.number){
-      nextProductNumber++;
-      p.number = nextProductNumber;
+    if(!Number.isInteger(p.number) || p.number < 1){
+      let available = 1;
+      while(usedNumbers.has(available)) available++;
+      p.number = available;
+      usedNumbers.add(available);
     }
   });
   renderProducts();
@@ -1022,9 +1036,9 @@ document.getElementById("productForm").addEventListener("submit",async e=>{
       };
       await saveProductToServer(updated,false);
     }else{
-      nextProductNumber++;
+      // Dùng lại số nhỏ nhất không còn được sản phẩm nào (kể cả đã bán) sử dụng.
       const created = {
-        number:nextProductNumber,name,price,description,
+        number:getNextAvailableProductNumber(),name,price,description,
         images:uploadedImages,sold:false
       };
       await saveProductToServer(created,true);
