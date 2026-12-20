@@ -1,0 +1,1356 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator Store</title>
+
+<style>
+:root{
+  --blue:#1769d2;
+  --blue-dark:#1053ad;
+  --light:#eef5ff;
+  --text:#172b4d;
+  --muted:#64748b;
+  --border:#dce6f2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#f4f8fe;
+  color:var(--text);
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{
+  background:white;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.header-inner{
+  max-width:1200px;
+  margin:auto;
+  padding:16px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.logo{
+  color:var(--blue);
+  font-size:23px;
+  font-weight:800;
+}
+.header-actions{display:flex;gap:9px;align-items:center}
+.container{max-width:1200px;margin:auto;padding:26px 20px}
+.section-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+h1{font-size:27px;margin:0 0 7px}
+.subtitle{color:var(--muted);margin:0}
+.btn{
+  border:0;
+  border-radius:11px;
+  padding:11px 16px;
+  font-weight:700;
+  transition:.2s;
+}
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 13px #163d7020;
+}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.primary{background:var(--blue);color:white}
+.secondary{background:#eaf2ff;color:var(--blue)}
+.danger{background:#fff0f0;color:#c62835}
+
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:20px;
+}
+.product-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:.2s;
+  position:relative;
+}
+.product-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 28px #24466b18;
+}
+.product-number{
+  position:absolute;
+  top:10px;
+  left:10px;
+  z-index:2;
+  width:30px;
+  height:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:var(--blue);
+  color:white;
+  font-size:13px;
+  font-weight:800;
+  box-shadow:0 2px 7px #0002;
+}
+.product-image{
+  height:205px;
+  background:#f1f5fb;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+}
+.product-image img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.product-info{padding:16px}
+.product-info h3{margin:0 0 9px;font-size:17px}
+.price{font-size:19px;font-weight:800;color:var(--blue)}
+.product-description{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  margin-top:9px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:55px 15px;
+  background:white;
+  border-radius:16px;
+  color:var(--muted);
+}
+
+/* SẢN PHẨM ĐÃ BÁN */
+.product-card.sold{
+  opacity:.58;
+  filter:grayscale(.85);
+}
+.product-card.sold:hover{
+  transform:none;
+  box-shadow:none;
+}
+.sold-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:7px 15px;
+  border-radius:30px;
+  background:#e1e4e8;
+  color:#626b76;
+  font-size:12px;
+  font-weight:800;
+  margin-top:10px;
+  border:1px solid #c7ccd2;
+}
+
+/* FORM */
+.panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:20px;
+  margin-top:25px;
+}
+.panel h2{margin-top:0}
+.form-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+label{font-weight:700;font-size:14px}
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:white;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px #1769d21a;
+}
+textarea{min-height:100px;resize:vertical}
+
+/* QUẢN TRỊ */
+.admin-product{
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:13px;
+  margin:12px 0;
+}
+.admin-product-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.admin-product-top strong{font-size:15px}
+.admin-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:12px;
+}
+.admin-buttons .btn{padding:8px 11px;font-size:13px}
+.image-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:12px;
+}
+.image-item{
+  width:83px;
+  height:83px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
+  position:relative;
+  background:#f3f6fa;
+}
+.image-item img{width:100%;height:100%;object-fit:contain}
+.image-item button{
+  position:absolute;
+  right:3px;
+  top:3px;
+  width:23px;
+  height:23px;
+  border:0;
+  border-radius:7px;
+  background:#d93645;
+  color:white;
+  font-weight:bold;
+}
+.order-card{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  margin:10px 0;
+}
+.order-card p{
+  margin:7px 0;
+  color:var(--muted);
+  font-size:14px;
+}
+.status{font-weight:bold;color:var(--blue)}
+.hidden{display:none!important}
+
+/* MODAL CHI TIẾT */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(5,18,38,.72);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  z-index:30;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  animation:fadeIn .2s ease;
+}
+.modal{
+  background:white;
+  width:min(900px,100%);
+  max-height:92vh;
+  border-radius:21px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  box-shadow:0 25px 80px #0005;
+  animation:popIn .3s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{
+  from{opacity:0;transform:scale(.82) translateY(25px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.modal-close{
+  position:absolute;
+  right:13px;
+  top:13px;
+  z-index:3;
+  width:38px;
+  height:38px;
+  border:0;
+  border-radius:50%;
+  background:#eaf0f8;
+  color:#26364d;
+  font-size:23px;
+  transition:transform .15s,background .15s;
+}
+.modal-close:active{
+  transform:scale(.86);
+  background:#d4e3f8;
+}
+.modal-content{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:0;
+  overflow:hidden;
+}
+.gallery{
+  background:#f2f6fc;
+  min-height:360px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  position:relative;
+}
+.gallery-main{
+  width:100%;
+  height:340px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:14px;
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.gallery-main:active{
+  transform:scale(.97);
+  box-shadow:0 5px 16px #1769d233;
+}
+.gallery-main img{width:100%;height:100%;object-fit:contain}
+.gallery-arrow{
+  position:absolute;
+  top:48%;
+  width:40px;
+  height:40px;
+  border:0;
+  border-radius:50%;
+  background:white;
+  color:var(--blue);
+  font-size:23px;
+  box-shadow:0 3px 12px #0002;
+  transition:transform .15s ease,background .15s ease,box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.gallery-arrow:active{
+  transform:scale(.86);
+  background:#dceaff;
+  box-shadow:0 2px 6px #1769d255;
+}
+.gallery-arrow.left{left:12px}
+.gallery-arrow.right{right:12px}
+.gallery-counter{
+  background:#172b4d;
+  color:white;
+  border-radius:20px;
+  padding:6px 13px;
+  font-size:13px;
+  margin-top:10px;
+}
+.detail{
+  padding:32px 27px;
+  overflow-y:auto;
+  max-height:78vh;
+}
+.detail h2{margin:0 0 13px;font-size:25px}
+.detail-price{
+  font-size:25px;
+  font-weight:800;
+  color:var(--blue);
+  margin-bottom:18px;
+}
+.detail-description{
+  white-space:pre-wrap;
+  line-height:1.75;
+  color:#52637a;
+  overflow-wrap:anywhere;
+}
+.detail-actions{
+  margin-top:25px;
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+}
+.sold-detail{
+  background:#eef0f2;
+  color:#68717b;
+  padding:10px 14px;
+  border-radius:10px;
+  font-weight:800;
+  display:inline-block;
+  margin-top:20px;
+}
+
+/* THÔNG BÁO ĐẶT MUA THÀNH CÔNG */
+.success-overlay{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(10,30,60,.55);
+  backdrop-filter:blur(5px);
+  overflow:hidden;
+  padding:20px;
+}
+.success-box{
+  position:relative;
+  z-index:3;
+  width:min(390px,100%);
+  padding:32px 22px;
+  background:white;
+  border-radius:25px;
+  text-align:center;
+  box-shadow:0 20px 70px #0003;
+  animation:successPop .55s cubic-bezier(.2,1.5,.5,1);
+}
+.success-emoji{
+  font-size:65px;
+  animation:celebrate .8s infinite alternate;
+}
+.success-box h2{
+  color:#1769d2;
+  margin:12px 0;
+}
+.success-box p{
+  color:#52637a;
+  margin-bottom:22px;
+  font-size:16px;
+  line-height:1.5;
+}
+@keyframes successPop{
+  from{transform:scale(.3);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+@keyframes celebrate{
+  from{transform:rotate(-12deg) scale(.9)}
+  to{transform:rotate(12deg) scale(1.15)}
+}
+.firework{
+  position:absolute;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  pointer-events:none;
+  animation:firework 1.15s ease-out forwards;
+}
+@keyframes firework{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}
+}
+.confetti{
+  position:absolute;
+  width:9px;
+  height:13px;
+  top:-20px;
+  pointer-events:none;
+  animation:confettiFall 2.5s linear forwards;
+}
+@keyframes confettiFall{
+  to{
+    transform:translate(var(--drift),110vh) rotate(720deg);
+    opacity:0;
+  }
+}
+
+@media(max-width:650px){
+  .header-inner{padding:13px}
+  .logo{font-size:19px}
+  .container{padding:20px 13px}
+  .section-heading{align-items:flex-start;flex-direction:column}
+  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .product-image{height:145px}
+  .product-info{padding:11px}
+  .product-info h3{font-size:14px}
+  .price{font-size:16px}
+  .product-description{font-size:12px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .modal-overlay{padding:9px}
+  .modal{max-height:95vh}
+  .modal-content{grid-template-columns:1fr;overflow-y:auto}
+  .gallery{min-height:260px;padding:12px}
+  .gallery-main{height:235px}
+  .detail{max-height:none;padding:20px}
+  .detail h2{font-size:21px}
+  .detail-price{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">▣ Calculator Store</div>
+    <div class="header-actions">
+      <button class="btn secondary" onclick="scrollToOrder()">Đặt mua</button>
+      <button class="btn primary" onclick="showAdminLogin()">Quản trị</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="section-heading">
+    <div>
+      <h1>Danh sách máy tính</h1>
+      <p class="subtitle">Khám phá các dòng máy tính bỏ túi</p>
+    </div>
+  </div>
+
+  <div class="products" id="products"></div>
+
+  <!-- FORM ĐẶT MUA -->
+  <section class="panel" id="orderSection">
+    <h2>Thông tin đặt mua</h2>
+    <p class="subtitle" style="margin-bottom:18px">
+      Điền thông tin để gửi yêu cầu mua hàng.
+    </p>
+
+    <form id="orderForm">
+      <div class="form-grid">
+
+        <div class="field">
+          <label>Họ và tên</label>
+          <input id="buyerName" required maxlength="100"
+            placeholder="Nhập họ tên">
+        </div>
+
+        <div class="field">
+          <label>Số điện thoại</label>
+          <input id="buyerPhone" required type="tel"
+            maxlength="20" placeholder="Nhập số điện thoại">
+        </div>
+
+        <div class="field full">
+          <label>Địa chỉ nhận hàng</label>
+          <input id="buyerAddress" required maxlength="250"
+            placeholder="Nhập địa chỉ">
+        </div>
+
+        <div class="field full">
+          <label>Sản phẩm muốn mua</label>
+          <select id="buyerProduct" required>
+            <option value="">-- Chọn sản phẩm --</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Ghi chú (không bắt buộc)</label>
+          <textarea id="buyerNote"
+            placeholder="Ghi chú thêm (nếu có)"></textarea>
+        </div>
+
+      </div>
+
+      <button class="btn primary" style="margin-top:15px" type="submit">
+        Gửi yêu cầu mua hàng
+      </button>
+    </form>
+  </section>
+
+  <!-- QUẢN TRỊ -->
+  <section class="panel hidden" id="adminPanel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Quản trị cửa hàng</h2>
+        <p class="subtitle">Quản lý sản phẩm và đơn hàng.</p>
+      </div>
+      <button class="btn danger" onclick="logoutAdmin()">Đăng xuất</button>
+    </div>
+
+    <h3 id="editorTitle">Thêm sản phẩm mới</h3>
+
+    <form id="productForm">
+      <input type="hidden" id="editId">
+
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Tên sản phẩm</label>
+          <input id="productName" required
+            placeholder="Ví dụ: Casio FX-580VN X">
+        </div>
+
+        <div class="field">
+          <label>Giá bán (VNĐ)</label>
+          <input id="productPrice" type="number"
+            min="0" required placeholder="Ví dụ: 650000">
+        </div>
+
+        <div class="field">
+          <label>Ảnh sản phẩm</label>
+          <input id="productImages" type="file"
+            accept="image/*" multiple>
+        </div>
+
+        <div class="field full">
+          <label>Mô tả sản phẩm</label>
+          <textarea id="productDescription"
+            placeholder="Nhập thông tin chi tiết..." required></textarea>
+        </div>
+
+      </div>
+
+      <div class="admin-buttons">
+        <button class="btn primary" type="submit">Lưu sản phẩm</button>
+        <button class="btn secondary" type="button"
+          onclick="resetProductForm()">Làm mới</button>
+      </div>
+    </form>
+
+    <hr style="border:0;border-top:1px solid var(--border);margin:24px 0">
+
+    <h3>Danh sách sản phẩm quản lý</h3>
+    <div id="adminProducts"></div>
+
+    <hr style="border:0;border-top:1px solid var(--border);margin:24px 0">
+
+    <h3>Đơn hàng khách hàng</h3>
+    <div id="adminOrders"></div>
+
+  </section>
+</main>
+
+<!-- MODAL SẢN PHẨM -->
+<div class="modal-overlay hidden" id="productModal"
+  onclick="overlayClick(event)">
+
+  <div class="modal" onclick="event.stopPropagation()">
+
+    <button class="modal-close" onclick="closeProduct()" aria-label="Đóng">×</button>
+
+    <div class="modal-content">
+
+      <div class="gallery" id="gallery">
+        <div class="gallery-main" onclick="changePhoto(1)">
+          <img id="galleryImage" alt="Ảnh sản phẩm">
+        </div>
+
+        <button class="gallery-arrow left"
+          onclick="changePhoto(-1);event.stopPropagation()">‹</button>
+
+        <button class="gallery-arrow right"
+          onclick="changePhoto(1);event.stopPropagation()">›</button>
+
+        <div class="gallery-counter" id="galleryCounter">1 / 1</div>
+      </div>
+
+      <div class="detail">
+        <h2 id="detailName"></h2>
+        <div class="detail-price" id="detailPrice"></div>
+        <div class="detail-description" id="detailDescription"></div>
+
+        <div id="detailSoldNotice" class="hidden">
+          <div class="sold-detail">Đã bán</div>
+        </div>
+
+        <div class="detail-actions" id="detailActions">
+          <button class="btn primary" onclick="buyCurrentProduct()">
+            Chọn mua ngay
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- THÔNG BÁO THÀNH CÔNG -->
+<div id="successPopup" class="success-overlay hidden">
+  <div class="success-box">
+    <div class="success-emoji">🎉</div>
+    <h2>Đặt mua thành công!</h2>
+    <p>Hãy đợi người bán xử lý!</p>
+    <button class="btn primary" onclick="closeSuccessPopup()">
+      Tuyệt vời!
+    </button>
+  </div>
+  <div id="fireworks"></div>
+</div>
+
+<script>
+/* =========================================================
+   CALCULATOR STORE - FIREBASE + CLOUDFLARE WORKER + IMAGEKIT
+   Chỉ lưu token quản trị trong localStorage.
+   Sản phẩm, ảnh và đơn hàng được lưu trực tuyến.
+========================================================= */
+const API_BASE = "https://calculator-store-api.hchunragon.workers.dev";
+const ADMIN_TOKEN_KEY = "calculator_store_admin_token";
+
+let products = [];
+let orders = [];
+let isAdmin = false;
+let adminToken = localStorage.getItem(ADMIN_TOKEN_KEY) || "";
+let currentProductId = null;
+let currentPhotoIndex = 0;
+let touchStartX = 0;
+let nextProductNumber = 0;
+
+function money(value){
+  return Number(value || 0).toLocaleString("vi-VN") + " ₫";
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function normalizeImage(image){
+  if(typeof image === "string") return {url:image,fileId:null};
+  if(image && typeof image === "object"){
+    return {url:String(image.url || image.urlEndpoint || ""),fileId:image.fileId || image.file_id || null};
+  }
+  return {url:"",fileId:null};
+}
+
+function getImages(product){
+  const list = Array.isArray(product?.images) ? product.images : (product?.image ? [product.image] : []);
+  return list.map(normalizeImage).filter(image=>image.url);
+}
+
+function normalizeProduct(product){
+  return {
+    ...product,
+    id:String(product.id ?? product.docId ?? ""),
+    number:Number(product.number) || 0,
+    name:String(product.name || ""),
+    price:Number(product.price) || 0,
+    description:String(product.description || ""),
+    images:getImages(product),
+    sold:product.sold === true || product.sold === "true"
+  };
+}
+
+function unwrapList(payload, keys){
+  if(Array.isArray(payload)) return payload;
+  for(const key of keys){
+    if(Array.isArray(payload?.[key])) return payload[key];
+  }
+  if(Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
+
+async function apiRequest(path, options={}){
+  const headers = new Headers(options.headers || {});
+  if(adminToken) headers.set("Authorization","Bearer " + adminToken);
+  let body = options.body;
+  if(body && !(body instanceof FormData) && typeof body !== "string"){
+    headers.set("Content-Type","application/json");
+    body = JSON.stringify(body);
+  }
+  const response = await fetch(API_BASE + path,{...options,headers,body});
+  const raw = await response.text();
+  let data = {};
+  try{ data = raw ? JSON.parse(raw) : {}; }
+  catch{ data = {message:raw}; }
+  if(!response.ok){
+    if(response.status === 401 && adminToken){
+      adminToken = "";
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      isAdmin = false;
+    }
+    throw new Error(data.message || data.error || `Lỗi máy chủ (${response.status})`);
+  }
+  return data;
+}
+
+async function loadProducts(){
+  const data = await apiRequest("/products");
+  products = unwrapList(data,["products","items","results"]).map(normalizeProduct);
+  nextProductNumber = products.reduce((max,p)=>Math.max(max,p.number),0);
+  // Bổ sung số thứ tự cho dữ liệu cũ chưa có trường number.
+  products.forEach(p=>{
+    if(!p.number){
+      nextProductNumber++;
+      p.number = nextProductNumber;
+    }
+  });
+  renderProducts();
+  if(isAdmin) renderAdmin();
+}
+
+async function loadOrders(){
+  const data = await apiRequest("/admin/orders");
+  orders = unwrapList(data,["orders","items","results"]).map(order=>({...order,id:String(order.id ?? order.docId ?? "")}));
+  renderAdmin();
+}
+
+function renderProducts(){
+  const root = document.getElementById("products");
+  if(!products.length){
+    root.innerHTML = '<div class="empty">Chưa có sản phẩm nào.</div>';
+  }else{
+    const sorted = [...products].sort((a,b)=>Number(!!a.sold)-Number(!!b.sold) || a.number-b.number);
+    root.innerHTML = sorted.map(p=>{
+      const images = getImages(p);
+      const firstImage = images[0]?.url || "";
+      return `
+        <article class="product-card ${p.sold?'sold':'available'}" onclick="openProduct('${escapeHTML(p.id)}')">
+          <div class="product-number">${p.number || "—"}</div>
+          <div class="product-image">
+            ${firstImage ? `<img src="${escapeHTML(firstImage)}" alt="${escapeHTML(p.name)}" loading="lazy">` : '<span>Chưa có ảnh</span>'}
+          </div>
+          <div class="product-info">
+            <h3>${escapeHTML(p.name)}</h3>
+            <div class="price">${money(p.price)}</div>
+            <div class="product-description">${escapeHTML(p.description)}</div>
+            ${p.sold ? '<div class="sold-badge">Đã bán</div>' : ''}
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  const select = document.getElementById("buyerProduct");
+  select.innerHTML = '<option value="">-- Chọn sản phẩm --</option>' +
+    products.filter(p=>!p.sold).sort((a,b)=>a.number-b.number).map(p=>`
+      <option value="${escapeHTML(p.id)}">(${p.number}) ${escapeHTML(p.name)}</option>
+    `).join("");
+}
+
+/* ĐĂNG NHẬP QUẢN TRỊ QUA WORKER */
+async function showAdminLogin(){
+  if(isAdmin){
+    document.getElementById("adminPanel").classList.toggle("hidden");
+    return;
+  }
+  const password = prompt("Nhập mật khẩu quản trị:");
+  if(password === null) return;
+  try{
+    const result = await apiRequest("/admin/login",{
+      method:"POST",
+      body:{password}
+    });
+    adminToken = result.token || result.sessionToken || result.data?.token || "";
+    if(!adminToken) throw new Error("Máy chủ không trả về mã đăng nhập. Hãy kiểm tra lại Worker.");
+    localStorage.setItem(ADMIN_TOKEN_KEY,adminToken);
+    isAdmin = true;
+    document.getElementById("adminPanel").classList.remove("hidden");
+    await loadOrders();
+    renderAdmin();
+    document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+  }catch(error){
+    alert(error.message || "Đăng nhập không thành công.");
+  }
+}
+
+function logoutAdmin(){
+  isAdmin = false;
+  adminToken = "";
+  localStorage.removeItem(ADMIN_TOKEN_KEY);
+  orders = [];
+  document.getElementById("adminPanel").classList.add("hidden");
+}
+
+function renderAdmin(){
+  if(!isAdmin) return;
+
+  document.getElementById("adminProducts").innerHTML = products.length
+    ? [...products].sort((a,b)=>a.number-b.number).map(p=>{
+      const images = getImages(p);
+      return `
+        <div class="admin-product">
+          <div class="admin-product-top">
+            <strong>(${p.number}) ${escapeHTML(p.name)}${p.sold?' - Đã bán':''}</strong>
+            <strong style="color:var(--blue)">${money(p.price)}</strong>
+          </div>
+          <div class="image-list">
+            ${images.map((img,i)=>`
+              <div class="image-item">
+                <img src="${escapeHTML(img.url)}" alt="Ảnh ${i+1}" loading="lazy">
+                <button type="button" title="Xóa ảnh" onclick="deleteImage('${escapeHTML(p.id)}',${i})">×</button>
+              </div>`).join("")}
+          </div>
+          <div class="admin-buttons">
+            <button class="btn secondary" onclick="editProduct('${escapeHTML(p.id)}')">Sửa thông tin</button>
+            <button class="btn secondary" onclick="addImages('${escapeHTML(p.id)}')">Thêm ảnh</button>
+            <button class="btn danger" onclick="deleteAllImages('${escapeHTML(p.id)}')">Xóa toàn bộ ảnh</button>
+            <button class="btn danger" onclick="deleteProduct('${escapeHTML(p.id)}')">Xóa sản phẩm</button>
+          </div>
+        </div>`;
+    }).join("")
+    : '<p class="subtitle">Chưa có sản phẩm.</p>';
+
+  document.getElementById("adminOrders").innerHTML = orders.length
+    ? orders.map(o=>`
+      <div class="order-card">
+        <strong>${escapeHTML(o.name || o.buyerName || "")}</strong>
+        <p>Sản phẩm: (${escapeHTML(o.productNumber || "")}) ${escapeHTML(o.productName || "")}</p>
+        <p>Số điện thoại: ${escapeHTML(o.phone || "")}</p>
+        <p>Địa chỉ: ${escapeHTML(o.address || "")}</p>
+        <p>Ghi chú: ${escapeHTML(o.note || "Không có")}</p>
+        <p>Thời gian: ${escapeHTML(o.date || o.createdAt || "")}</p>
+        <p class="status">Trạng thái: ${escapeHTML(o.status || "Mới nhận")}</p>
+        <div class="admin-buttons">
+          <select ${o.status==="Đã bán"?"disabled":""} onchange="updateOrder('${escapeHTML(o.id)}',this.value)" style="max-width:200px">
+            ${["Mới nhận","Đang xử lý","Đã giao","Đã hủy"].map(s=>`<option value="${s}" ${s===(o.status||"Mới nhận")?"selected":""}>${s}</option>`).join("")}
+          </select>
+          ${o.status==="Đã bán"
+            ? '<button class="btn secondary" disabled>Đã xác nhận bán</button>'
+            : `<button class="btn primary" onclick="confirmSold('${escapeHTML(o.id)}')">Xác nhận đã bán</button>`}
+        </div>
+      </div>`).join("")
+    : '<p class="subtitle">Chưa có đơn hàng nào.</p>';
+}
+
+/* NÉN ẢNH VÀ TẢI LÊN IMAGEKIT QUA WORKER */
+async function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const max = 1200;
+        const ratio = Math.min(1,max/Math.max(img.width,img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1,Math.round(img.width*ratio));
+        canvas.height = Math.max(1,Math.round(img.height*ratio));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        canvas.toBlob(blob=>{
+          if(blob) resolve(blob);
+          else reject(new Error("Không thể nén ảnh."));
+        },"image/jpeg",.76);
+      };
+      img.onerror = ()=>reject(new Error("Không đọc được ảnh."));
+      img.src = reader.result;
+    };
+    reader.onerror = ()=>reject(new Error("Không đọc được tệp ảnh."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadImage(file){
+  const blob = await compressImage(file);
+  const form = new FormData();
+  const safeName = (file.name || "calculator-image").replace(/[^\w.-]/g,"_").replace(/\.[^.]+$/,"") + ".jpg";
+  form.append("file",blob,safeName);
+  const result = await apiRequest("/admin/images",{method:"POST",body:form});
+  const image = result.image || result.data || result;
+  if(!image.url) throw new Error("ImageKit không trả về đường dẫn ảnh.");
+  return {url:image.url,fileId:image.fileId || image.file_id || null};
+}
+
+async function processFiles(files){
+  const uploaded = [];
+  for(const file of files){
+    if(!file.type.startsWith("image/")) continue;
+    uploaded.push(await uploadImage(file));
+  }
+  return uploaded;
+}
+
+async function deleteRemoteImage(image){
+  const normalized = normalizeImage(image);
+  if(!normalized.fileId) return;
+  await apiRequest("/admin/images/" + encodeURIComponent(normalized.fileId),{method:"DELETE"});
+}
+
+async function saveProductToServer(product,isNew){
+  if(isNew){
+    const result = await apiRequest("/admin/products",{method:"POST",body:product});
+    const created = result.product || result.data || result;
+    if(created.id) return normalizeProduct({...product,...created});
+    await loadProducts();
+    const found = products.find(p=>p.number===product.number && p.name===product.name);
+    if(found) return found;
+    throw new Error("Đã gửi sản phẩm nhưng không nhận được mã sản phẩm từ máy chủ. Hãy tải lại danh sách để kiểm tra.");
+  }
+  const result = await apiRequest("/admin/products/" + encodeURIComponent(product.id),{
+    method:"PUT",body:{
+      number:product.number,name:product.name,price:product.price,
+      description:product.description,images:product.images,sold:product.sold
+    }
+  });
+  return normalizeProduct({...product,...(result.product || result.data || {})});
+}
+
+/* THÊM VÀ SỬA SẢN PHẨM */
+document.getElementById("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!isAdmin) return;
+  const id = document.getElementById("editId").value;
+  const name = document.getElementById("productName").value.trim();
+  const price = Number(document.getElementById("productPrice").value);
+  const description = document.getElementById("productDescription").value.trim();
+  const files = [...document.getElementById("productImages").files];
+  const button = e.submitter;
+  button.disabled = true;
+  button.textContent = "Đang tải lên và lưu...";
+  try{
+    const uploadedImages = await processFiles(files);
+    if(id){
+      const existing = products.find(p=>p.id===id);
+      if(!existing) throw new Error("Không tìm thấy sản phẩm cần chỉnh sửa.");
+      const updated = {
+        ...existing,name,price,description,
+        images:[...getImages(existing),...uploadedImages]
+      };
+      await saveProductToServer(updated,false);
+    }else{
+      nextProductNumber++;
+      const created = {
+        number:nextProductNumber,name,price,description,
+        images:uploadedImages,sold:false
+      };
+      await saveProductToServer(created,true);
+    }
+    await loadProducts();
+    resetProductForm();
+    renderAdmin();
+    alert("Đã lưu sản phẩm lên hệ thống!");
+  }catch(error){
+    alert("Không thể lưu sản phẩm: " + (error.message || "Vui lòng thử lại."));
+  }finally{
+    button.disabled = false;
+    button.textContent = "Lưu sản phẩm";
+  }
+});
+
+function editProduct(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById("editId").value = p.id;
+  document.getElementById("productName").value = p.name;
+  document.getElementById("productPrice").value = p.price;
+  document.getElementById("productDescription").value = p.description;
+  document.getElementById("editorTitle").textContent = "Chỉnh sửa sản phẩm";
+  document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+function resetProductForm(){
+  document.getElementById("productForm").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("editorTitle").textContent = "Thêm sản phẩm mới";
+}
+
+async function deleteProduct(id){
+  const p = products.find(x=>x.id===id);
+  if(!p || !confirm("Bạn chắc chắn muốn xóa sản phẩm này?")) return;
+  try{
+    for(const image of getImages(p)) await deleteRemoteImage(image);
+    await apiRequest("/admin/products/" + encodeURIComponent(id),{method:"DELETE"});
+    await loadProducts();
+    renderAdmin();
+    alert("Đã xóa sản phẩm.");
+  }catch(error){
+    alert("Không thể xóa sản phẩm: " + error.message);
+  }
+}
+
+/* THÊM / XÓA ẢNH */
+async function addImages(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.multiple = true;
+  input.onchange = async ()=>{
+    if(!input.files.length) return;
+    try{
+      const images = await processFiles([...input.files]);
+      const updated = {...p,images:[...getImages(p),...images]};
+      await saveProductToServer(updated,false);
+      await loadProducts();
+      renderAdmin();
+      alert("Đã tải thêm ảnh lên ImageKit!");
+    }catch(error){
+      alert("Không thể tải ảnh lên: " + error.message);
+    }
+  };
+  input.click();
+}
+
+async function deleteImage(id,index){
+  const p = products.find(x=>x.id===id);
+  if(!p || !confirm("Xóa ảnh này?")) return;
+  const images = getImages(p);
+  const target = images[index];
+  if(!target) return;
+  try{
+    await deleteRemoteImage(target);
+    const updated = {...p,images:images.filter((_,i)=>i!==index)};
+    await saveProductToServer(updated,false);
+    await loadProducts();
+    renderAdmin();
+  }catch(error){
+    alert("Không thể xóa ảnh: " + error.message);
+  }
+}
+
+async function deleteAllImages(id){
+  const p = products.find(x=>x.id===id);
+  if(!p || !confirm("Xóa toàn bộ ảnh của sản phẩm này?")) return;
+  try{
+    for(const image of getImages(p)) await deleteRemoteImage(image);
+    await saveProductToServer({...p,images:[]},false);
+    await loadProducts();
+    renderAdmin();
+  }catch(error){
+    alert("Không thể xóa toàn bộ ảnh: " + error.message);
+  }
+}
+
+/* CHI TIẾT SẢN PHẨM */
+function openProduct(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  currentProductId = id;
+  currentPhotoIndex = 0;
+  document.getElementById("detailName").textContent = `(${p.number}) ${p.name}`;
+  document.getElementById("detailPrice").textContent = money(p.price);
+  document.getElementById("detailDescription").textContent = p.description;
+  document.getElementById("detailSoldNotice").classList.toggle("hidden",!p.sold);
+  document.getElementById("detailActions").classList.toggle("hidden",!!p.sold);
+  updateGallery();
+  document.getElementById("productModal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function updateGallery(){
+  const p = products.find(x=>x.id===currentProductId);
+  if(!p) return;
+  const images = getImages(p);
+  const img = document.getElementById("galleryImage");
+  img.src = images[currentPhotoIndex]?.url || "";
+  img.style.visibility = images.length ? "visible" : "hidden";
+  document.getElementById("galleryCounter").textContent =
+    images.length ? `${currentPhotoIndex+1} / ${images.length}` : "Chưa có ảnh";
+  document.querySelectorAll(".gallery-arrow").forEach(a=>{
+    a.style.display = images.length>1 ? "block" : "none";
+  });
+}
+
+function changePhoto(step){
+  const p = products.find(x=>x.id===currentProductId);
+  if(!p) return;
+  const images = getImages(p);
+  if(images.length<2) return;
+  currentPhotoIndex = (currentPhotoIndex+step+images.length)%images.length;
+  updateGallery();
+}
+
+function closeProduct(){
+  document.getElementById("productModal").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function overlayClick(e){
+  if(e.target.id==="productModal") closeProduct();
+}
+
+function buyCurrentProduct(){
+  const p = products.find(x=>x.id===currentProductId);
+  if(!p || p.sold){alert("Sản phẩm này đã bán.");return;}
+  const id = currentProductId;
+  closeProduct();
+  document.getElementById("buyerProduct").value = id;
+  scrollToOrder();
+}
+
+function scrollToOrder(){
+  document.getElementById("orderSection").scrollIntoView({behavior:"smooth"});
+}
+
+/* VUỐT ẢNH */
+const gallery = document.getElementById("gallery");
+gallery.addEventListener("touchstart",e=>{
+  touchStartX = e.changedTouches[0].screenX;
+},{passive:true});
+gallery.addEventListener("touchend",e=>{
+  const diff = e.changedTouches[0].screenX-touchStartX;
+  if(Math.abs(diff)>45) changePhoto(diff<0?1:-1);
+},{passive:true});
+document.addEventListener("keydown",e=>{
+  if(document.getElementById("productModal").classList.contains("hidden")) return;
+  if(e.key==="Escape") closeProduct();
+  if(e.key==="ArrowLeft") changePhoto(-1);
+  if(e.key==="ArrowRight") changePhoto(1);
+});
+
+/* HIỆU ỨNG PHÁO HOA */
+function launchFireworks(){
+  const fireworks = document.getElementById("fireworks");
+  fireworks.innerHTML = "";
+  const colors = ["#ff4757","#ffa502","#2ed573","#1e90ff","#e056fd","#ff6b81","#f9ca24","#7bed9f"];
+  for(let burst=0;burst<7;burst++){
+    setTimeout(()=>{
+      const centerX=10+Math.random()*80;
+      const centerY=10+Math.random()*65;
+      const count=18+Math.floor(Math.random()*12);
+      for(let i=0;i<count;i++){
+        const particle=document.createElement("span");
+        particle.className="firework";
+        const angle=(Math.PI*2*i)/count;
+        const distance=35+Math.random()*75;
+        particle.style.left=centerX+"%";
+        particle.style.top=centerY+"%";
+        particle.style.background=colors[Math.floor(Math.random()*colors.length)];
+        particle.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+        particle.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+        fireworks.appendChild(particle);
+        setTimeout(()=>particle.remove(),1300);
+      }
+    },burst*260);
+  }
+  for(let i=0;i<65;i++){
+    const confetti=document.createElement("span");
+    confetti.className="confetti";
+    confetti.style.left=Math.random()*100+"%";
+    confetti.style.background=colors[Math.floor(Math.random()*colors.length)];
+    confetti.style.animationDelay=Math.random()*.9+"s";
+    confetti.style.setProperty("--drift",(Math.random()*160-80)+"px");
+    fireworks.appendChild(confetti);
+    setTimeout(()=>confetti.remove(),4000);
+  }
+}
+
+function showSuccessPopup(){
+  document.getElementById("successPopup").classList.remove("hidden");
+  launchFireworks();
+}
+
+function closeSuccessPopup(){
+  document.getElementById("successPopup").classList.add("hidden");
+  document.getElementById("fireworks").innerHTML = "";
+}
+
+/* GỬI ĐƠN HÀNG LÊN FIREBASE */
+document.getElementById("orderForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name = document.getElementById("buyerName").value.trim();
+  const phone = document.getElementById("buyerPhone").value.trim();
+  const address = document.getElementById("buyerAddress").value.trim();
+  const productId = document.getElementById("buyerProduct").value;
+  const note = document.getElementById("buyerNote").value.trim();
+  if(!name || !phone || !address || !productId){
+    alert("Vui lòng điền đầy đủ thông tin đặt mua.");return;
+  }
+  const p = products.find(x=>x.id===productId);
+  if(!p){alert("Sản phẩm không tồn tại. Vui lòng chọn lại.");return;}
+  if(p.sold){alert("Sản phẩm này đã bán. Vui lòng chọn sản phẩm khác.");await loadProducts();return;}
+  const button = e.submitter;
+  button.disabled = true;
+  button.textContent = "Đang gửi...";
+  const order = {
+    productId:p.id,productNumber:p.number,name,phone,address,
+    productName:p.name,note,date:new Date().toLocaleString("vi-VN"),status:"Mới nhận"
+  };
+  try{
+    await apiRequest("/orders",{method:"POST",body:order});
+    e.target.reset();
+    showSuccessPopup();
+    if(isAdmin) await loadOrders();
+  }catch(error){
+    alert("Không thể gửi đơn hàng: " + error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = "Gửi yêu cầu mua hàng";
+  }
+});
+
+/* CẬP NHẬT ĐƠN HÀNG */
+async function updateOrder(id,status){
+  if(status==="Đã bán"){
+    renderAdmin();
+    alert("Vui lòng sử dụng nút Xác nhận đã bán.");return;
+  }
+  try{
+    await apiRequest("/admin/orders/" + encodeURIComponent(id),{method:"PATCH",body:{status}});
+    await loadOrders();
+  }catch(error){
+    alert("Không thể cập nhật đơn hàng: " + error.message);
+    await loadOrders().catch(()=>{});
+  }
+}
+
+/* XÁC NHẬN ĐÃ BÁN */
+async function confirmSold(orderId){
+  const order = orders.find(o=>o.id===orderId);
+  if(!order) return;
+  if(order.status==="Đã bán"){alert("Đơn hàng này đã được xác nhận bán.");return;}
+  const product = products.find(p=>p.id===order.productId || (!order.productId && p.name===order.productName));
+  if(!product){alert("Không tìm thấy sản phẩm tương ứng với đơn hàng.");return;}
+  if(product.sold){alert("Sản phẩm này đã được xác nhận bán trước đó.");return;}
+  if(!confirm(`Xác nhận đã bán sản phẩm "${product.name}"?`)) return;
+  try{
+    await apiRequest("/admin/products/" + encodeURIComponent(product.id),{
+      method:"PUT",body:{sold:true}
+    });
+    await apiRequest("/admin/orders/" + encodeURIComponent(orderId),{
+      method:"PATCH",body:{status:"Đã bán"}
+    });
+    await loadProducts();
+    await loadOrders();
+    alert("Đã xác nhận bán sản phẩm thành công!");
+  }catch(error){
+    alert("Có lỗi khi xác nhận bán: " + error.message + "\nHãy tải lại dữ liệu để kiểm tra trạng thái trước khi thao tác lại.");
+    await loadProducts().catch(()=>{});
+    await loadOrders().catch(()=>{});
+  }
+}
+
+/* KHỞI ĐỘNG: KHÔNG TẠO SẢN PHẨM MẪU VÀ KHÔNG LƯU DỮ LIỆU CỬA HÀNG Ở LOCALSTORAGE */
+async function initializeStore(){
+  const root = document.getElementById("products");
+  root.innerHTML = '<div class="empty">Đang tải danh sách sản phẩm...</div>';
+  try{
+    await loadProducts();
+  }catch(error){
+    root.innerHTML = `<div class="empty">Không tải được sản phẩm từ máy chủ.<br><small>${escapeHTML(error.message)}</small><br>Vui lòng tải lại trang sau.</div>`;
+    return;
+  }
+
+  if(adminToken){
+    try{
+      isAdmin = true;
+      document.getElementById("adminPanel").classList.remove("hidden");
+      await loadOrders();
+    }catch(error){
+      isAdmin = false;
+      adminToken = "";
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      document.getElementById("adminPanel").classList.add("hidden");
+    }
+  }
+}
+initializeStore();
+</script>
+
+</body>
+</html>
